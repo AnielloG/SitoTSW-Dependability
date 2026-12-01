@@ -53,7 +53,7 @@ CREATE TABLE composizione(
     numeroO int,
     primary key(codP, numeroO),
     foreign key (codP) REFERENCES product(id),
-    foreign key (numeroO) REFERENCES Ordine(numeroOrdine)
+    foreign key (numeroO) REFERENCES ordine(numeroOrdine)
 );
 
 CREATE TABLE pagamento(
