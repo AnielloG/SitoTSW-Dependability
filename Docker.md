@@ -32,7 +32,7 @@ Tomcat stampa all'avvio tutti gli argomenti della JVM. Il progetto legge le cred
 
 **Decisione:** accettato per ora, perché il progetto gira solo in locale. Il rischio è documentato.
 
-**Mitigazione futura:** leggere la password da variabili d'ambiente in `Database.java`, invece che come proprietà JVM. Non applicata, perché cambia l'accesso al DB (niente più DataSource JNDI del container) e il `context.xml` è già stato consolidato in un'altra fase del progetto.
+**Mitigazione futura:** leggere la password da variabili d'ambiente in `Database.java`. Non applicata: cambia l'accesso al DB e il `context.xml` è già consolidato.
 
 ## 5. Verifica del repo di riferimento SorrentoMarina
 
@@ -48,6 +48,9 @@ Eseguito con i comandi della fase 3.3 dalla root del progetto:
 - DB riavviato (`docker compose start db`): HTTP 200 senza riavviare `web`, zero errori SQL. La riconnessione è automatica.
 - `docker compose down` e `docker compose up -d`: 24 prodotti ancora presenti, quindi i dati sono nel volume `db_data`.
 
-## 7. Da completare
+## 7. Stato e verifiche
 
-- Workflow `docker-build.yml` scritto, ma non ancora eseguito: servono l'account Docker Hub, il repository e i segreti `DOCKER_USERNAME` e `DOCKER_PASSWORD`.
+- **Pubblicazione:** il workflow `docker-build.yml` ha pubblicato `aniellog/3gvintage` su Docker Hub dopo una CI riuscita su `main`. Le credenziali sono nei segreti GitHub.
+- **Tutorial Docker "Run an app"** (fase 2.1): da annotare quando completato.
+- **Verifica di un collega:** avvio da zero, test della sezione 6, prova della sezione 5, immagine su Docker Hub, assenza di `.env` e `secrets/` nel repo.
+- **Limite della sezione 4:** ancora presente. I segreti GitHub proteggono solo il login a Docker Hub in CI, non la password nei log locali.
