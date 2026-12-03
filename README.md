@@ -18,60 +18,57 @@ dal progetto di Software Dependability.
 
 ---
 
-## 2. Come avviare il sito
+## 2. Avvio con Docker (consigliato)
 
-### Prerequisiti
+**Prerequisiti:** Docker Desktop con il plugin `docker compose`.
 
-- **JDK** (versione compatibile con il progetto, ad esempio 11 o superiore)
-- **Apache Tomcat** (versione compatibile con le Servlet usate, ad esempio 9.x)
-- **MySQL** (server in esecuzione in locale o raggiungibile in rete)
-- Un IDE Java con supporto a Tomcat (Eclipse, IntelliJ IDEA, NetBeans...) oppure la sola
-  riga di comando
-
-### Passaggi
-
-1. **Clonare la repository**
-
+1. Nella root del progetto copia `.env.example` in `.env` e imposta le tre variabili
+   `DB_ROOT_PASSWORD`, `DB_USER` e `DB_PASSWORD`. Il file `.env` non va committato.
+2. Avvia lo stack (applicazione + MySQL 8.0):
    ```bash
-   git clone <>
-   cd <>
+   docker compose up --build -d
    ```
+3. Apri [http://localhost:8080](http://localhost:8080).
+4. Ferma lo stack con `docker compose down`. I dati restano nel volume `db_data`;
+   per cancellarli usa `docker compose down -v`.
 
-2. **Creare il database**
-   - Avviare MySQL e creare uno schema (ad esempio `3gvintage`).
-   - Eseguire lo script SQL presente nella repository (`<.sql>`) per creare
-     le tabelle e, se previsto, i dati di esempio.
-
-3. **Configurare le credenziali del database**
-   Il progetto si collega a MySQL tramite JDBC. Le credenziali (URL, utente, password) si
-   impostano nella classe o nel file di configurazione che crea la connessione, in genere una
-   classe di utilità nel package del modello (es. `<percorso/ClasseConnessione.java>`).
-   Occorre indicare:
-   - **URL** JDBC, ad esempio `jdbc:mysql://localhost:3306/<nome_database>`
-   - **Username** dell'utente MySQL
-   - **Password** dell'utente MySQL
-
-4. **Configurare Tomcat**
-   - _Da IDE_: aggiungere un server Tomcat nelle impostazioni dell'IDE, importare il progetto
-     come Dynamic Web Project / progetto Maven (a seconda della struttura) e fare il deploy
-     sul server.
-   - _Da riga di comando_: generare il file `.war` (ad esempio con `mvn package` se è
-     presente il `pom.xml`, oppure esportando il progetto dall'IDE), copiarlo nella cartella
-     `webapps` di Tomcat e avviare il server con `bin/startup.sh` (Linux/macOS) o
-     `bin\startup.bat` (Windows).
-
-5. **Aprire il sito**
-   Con Tomcat attivo, il sito è raggiungibile da browser all'indirizzo: http://localhost:8080/<nome-contesto>/
-
-## 3. Documentazione delle lezioni
-
-Ogni lezione svolta per il progetto di Dependability ha un README dedicato. L'elenco viene
-aggiornato man mano che si procede con le richieste.
-
-| #   | Lezione / Attività                                   | README               |
-| --- | ---------------------------------------------------- | -------------------- |
-| 1   | Continuous Integration & Continuous Delivery (CI/CD) | [CICD.md](./CICD.md) |
-| 2   | _da definire_                                        | _link in arrivo_     |
-| 3   | _da definire_                                        | _link in arrivo_     |
+Il database viene inizializzato al primo avvio con `db/sito.sql` e `db/dati_demo.sql`.
+Nota sulla sicurezza: la password compare nei log di Tomcat, come descritto in
+[Docker.md](./Docker.md#4-limite-noto-password-nei-log).
 
 ---
+
+## 3. Avvio manuale (senza Docker)
+
+**Prerequisiti:** JDK 21, Apache Tomcat 9 (il progetto usa `javax.servlet` 4.0), MySQL 8.
+
+1. Crea lo schema `sito` e carica `db/sito.sql` e, se serve, `db/dati_demo.sql`.
+2. Il DataSource `jdbc/sito` è definito in `src/main/webapp/META-INF/context.xml`. Le credenziali
+   arrivano come proprietà JVM all'avvio di Tomcat:
+   ```
+   -Ddb.host=localhost -Ddb.user=<utente> -Ddb.password=<password>
+   ```
+3. Genera il WAR con `mvn package`: il file è `target/TSW11.war`. Copialo nella cartella
+   `webapps` di Tomcat, oppure fai il deploy dall'IDE.
+4. Apri [http://localhost:8080/TSW11/](http://localhost:8080/TSW11/).
+
+---
+
+## 4. Lezioni del corso
+
+| #   | Lezione                                          | Stato                                         | Documento                |
+| --- | ------------------------------------------------ | --------------------------------------------- | ------------------------ |
+| 1   | Continuous Integration & Continuous Delivery     | Pipeline CI attiva                            | [CICD.md](./CICD.md)     |
+| 2a  | Containerizzazione (Docker, Compose)             | In corso                                      | [Docker.md](./Docker.md) |
+| 2b  | Orchestrazione (Minikube)                        | Da fare                                       | –                        |
+| 3   | Test con JUnit e Mockito                         | Da fare                                       | –                        |
+| 4   | Code coverage e mutation testing                 | Da fare                                       | –                        |
+| 5   | JML e OpenJML                                    | Da fare                                       | –                        |
+| 6   | Microbenchmarking con JMH                        | Da fare                                       | –                        |
+| 7   | Analisi di sicurezza del codice in GitHub        | Da fare                                       | –                        |
+| 8   | Secret scanning e vulnerability management       | Da fare                                       | –                        |
+
+**Lezione 2a, risultati principali:**
+- Il test di resilienza del database (fase 3.3) è stato eseguito sul progetto: con il DB fermato
+  l'app risponde con errori, e dopo il riavvio del DB torna a funzionare senza riavviare `web`.
+  I dettagli sono in [Docker.md, sezione 6](./Docker.md#6-test-di-resilienza-sul-progetto-mysql).
