@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: on-failure
+    environment:
+      MYSQL_DATABASE: sito
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Imposta DB_ROOT_PASSWORD nel file .env}
+      MYSQL_USER: ${DB_USER:?Imposta DB_USER nel file .env}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Imposta DB_PASSWORD nel file .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Lo schema e i dati demo vengono caricati solo al primo avvio (volume vuoto)
+      - ./db/sito.sql:/docker-entrypoint-initdb.d/01-sito.sql:ro
+      - ./db/dati_demo.sql:/docker-entrypoint-initdb.d/02-dati_demo.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build: .
+    restart: on-failure
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CATALINA_OPTS: "-Ddb.host=db -Ddb.user=${DB_USER} -Ddb.password=${DB_PASSWORD}"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  db_data:
