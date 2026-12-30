@@ -33,8 +33,8 @@ dal progetto di Software Dependability.
    per cancellarli usa `docker compose down -v`.
 
 Il database viene inizializzato al primo avvio con `db/sito.sql` e `db/dati_demo.sql`.
-Nota sulla sicurezza: la password compare nei log di Tomcat, come descritto in
-[Docker.md](./Docker.md#4-limite-noto-password-nei-log).
+Lo stato dell'applicazione e del DB si controlla su
+[http://localhost:8080/health](http://localhost:8080/health) (200 se tutto funziona, 503 se il DB non risponde).
 
 ---
 
@@ -44,9 +44,9 @@ Nota sulla sicurezza: la password compare nei log di Tomcat, come descritto in
 
 1. Crea lo schema `sito` e carica `db/sito.sql` e, se serve, `db/dati_demo.sql`.
 2. Il DataSource `jdbc/sito` è definito in `src/main/webapp/META-INF/context.xml`. Le credenziali
-   arrivano come proprietà JVM all'avvio di Tomcat:
+   arrivano come proprietà JVM all'avvio di Tomcat (ad esempio nelle VM options dell'IDE):
    ```
-   -Ddb.host=localhost -Ddb.user=<utente> -Ddb.password=<password>
+   -DDB_HOST=localhost -DDB_USER=<utente> -DDB_PASSWORD=<password>
    ```
 3. Genera il WAR con `mvn package`: il file è `target/TSW11.war`. Copialo nella cartella
    `webapps` di Tomcat, oppure fai il deploy dall'IDE.

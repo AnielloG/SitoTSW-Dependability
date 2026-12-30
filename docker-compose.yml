@@ -26,11 +26,15 @@ services:
       db:
         condition: service_healthy
     environment:
-      CATALINA_OPTS: "-Ddb.host=db -Ddb.user=${DB_USER} -Ddb.password=${DB_PASSWORD}"
+      # Variabili d'ambiente, non argomenti JVM: così la password non compare nei log di Tomcat
+      DB_HOST: db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
     ports:
       - "8080:8080"
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/"]
+      # /health verifica anche la connessione al DB (200 se ok, 503 se il DB non risponde)
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
       interval: 30s
       timeout: 5s
       retries: 3
